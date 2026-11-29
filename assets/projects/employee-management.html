@@ -1,0 +1,823 @@
+<style>
+  .cg-emp {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .cg-emp-header {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .cg-emp-header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 700;
+    color: #f0f0f0;
+    margin-bottom: 0.4rem;
+  }
+
+  .cg-emp-header .cg-emp-sub {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.75rem;
+  }
+
+  .cg-emp-header .cg-emp-icon {
+    font-size: 1.5rem;
+    letter-spacing: 6px;
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  /* Terminal output */
+  #emp-output {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid #e8720c;
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    min-height: 160px;
+    max-height: 520px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    margin-bottom: 1.25rem;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  #emp-output .emp-line   { display: block; animation: emp-fade 0.2s ease; }
+  #emp-output .emp-gap    { display: block; height: 0.6em; }
+  #emp-output .emp-text   { color: #ccc; }
+  #emp-output .emp-rule   { color: #333; }
+  #emp-output .emp-head   { color: #f0f0f0; font-weight: 700; }
+  #emp-output .emp-prompt { color: #e8720c; font-weight: 600; }
+  #emp-output .emp-echo   { color: #4ade80; font-weight: 600; }
+  #emp-output .emp-ok     { color: #4ade80; }
+  #emp-output .emp-bad    { color: #f87171; font-weight: 700; }
+  #emp-output .emp-system { color: #555; font-style: italic; }
+
+  @keyframes emp-fade {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Input row */
+  #emp-input-area {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  #emp-input-area.hidden { display: none; }
+
+  #emp-text-input {
+    flex: 1;
+    min-width: 0;
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-bottom: 2px solid #e8720c;
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    color: #f0f0f0;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+
+  #emp-text-input:focus {
+    border-color: #e8720c;
+    box-shadow: 0 2px 0 rgba(232,114,12,0.4);
+  }
+
+  #emp-text-input::placeholder { color: #444; font-style: italic; }
+
+  #emp-send-btn {
+    background: #e8720c;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  #emp-send-btn:hover  { background: #c45e08; }
+  #emp-send-btn:active { transform: scale(0.97); }
+
+  /* Quick-pick buttons */
+  #emp-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .emp-choice-btn {
+    background: transparent;
+    border: 1px solid #e8720c;
+    color: #e8720c;
+    border-radius: 3px;
+    padding: 9px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  .emp-choice-btn:hover  { background: #e8720c; color: #fff; }
+  .emp-choice-btn:active { transform: scale(0.97); }
+
+  .emp-choice-btn.green { border-color: #4ade80; color: #4ade80; }
+  .emp-choice-btn.green:hover { background: #4ade80; color: #000; }
+
+  /* Project meta */
+  .cg-emp-meta {
+    background: #0d0d0d;
+    border: 1px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: #555;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1.5rem;
+  }
+
+  @media (max-width: 500px) {
+    .cg-emp-meta { grid-template-columns: 1fr; }
+    #emp-output { padding: 1rem; font-size: 0.8rem; }
+  }
+
+  .cg-emp-meta-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #444;
+    margin-bottom: 0.1rem;
+  }
+
+  .cg-emp-meta-value { color: #888; }
+  .cg-emp-meta-value code { color: #e8720c; background: transparent; padding: 0; }
+
+  .cg-emp-notes {
+    grid-column: 1 / -1;
+    color: #777;
+    line-height: 1.6;
+  }
+
+  .cg-emp-download {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .cg-emp-download a,
+  .cg-emp-download button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.83rem;
+    color: #e8720c;
+    background: transparent;
+    text-decoration: none;
+    border: 1px solid rgba(232,114,12,0.3);
+    border-radius: 3px;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .cg-emp-download a:hover,
+  .cg-emp-download button:hover {
+    background: rgba(232,114,12,0.08);
+    border-color: #e8720c;
+  }
+</style>
+
+<div class="cg-emp">
+  <div class="cg-emp-header">
+    <h1>Employee Management System</h1>
+    <div class="cg-emp-sub">CIS261 · Object-Oriented Programming &amp; Security · Python, ported to the browser</div>
+    <span class="cg-emp-icon">👥 🔐 💵</span>
+  </div>
+
+  <div id="emp-output" aria-live="polite"></div>
+
+  <div id="emp-choices"></div>
+
+  <div id="emp-input-area" class="hidden">
+    <input id="emp-text-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type here and press Enter" />
+    <button id="emp-send-btn" type="button">Enter</button>
+  </div>
+
+  <div class="cg-emp-meta">
+    <div>
+      <div class="cg-emp-meta-label">Course</div>
+      <div class="cg-emp-meta-value">CIS261 Object-Oriented Programming, Strayer University</div>
+    </div>
+    <div>
+      <div class="cg-emp-meta-label">Author</div>
+      <div class="cg-emp-meta-value">Jason Wacker</div>
+    </div>
+    <div>
+      <div class="cg-emp-meta-label">Concepts</div>
+      <div class="cg-emp-meta-value">Classes and objects, constructors, methods, authentication, role-based access control, user management, file persistence</div>
+    </div>
+    <div>
+      <div class="cg-emp-meta-label">Demo logins</div>
+      <div class="cg-emp-meta-value">HR Manager: <code>hrmanager</code> / <code>hr2024</code><br>HR Staff: <code>hrstaff</code> / <code>staff123</code></div>
+    </div>
+    <div class="cg-emp-notes">
+      This was a four-phase course project. Phase 1 was a payroll calculator built from functions, Phase 2 stored employees in parallel lists, Phase 3 moved to dictionaries and saved to a file, and Phase 4 rebuilt it with classes plus a login and role-based menus. The original Python app saves to <code>employee_records.txt</code> and <code>hr_users.txt</code>. This version keeps the same classes, menus, and pay rules, but stores both "files" in your browser, so anything you enter stays on your machine. The demo logins and plain-text password storage are what the lab called for. A real system would hash passwords and never ship them in source.
+    </div>
+  </div>
+
+  <div class="cg-emp-download">
+    <a href="/downloads/CIS261_Employee_Management_System.py" download>⬇ Python source</a>
+    <a href="https://github.com/thestrad031487/cis261-employee-management-system" target="_blank" rel="noopener">GitHub repo ↗</a>
+    <button id="emp-clear-btn" type="button">Clear saved records</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const EMPLOYEES_FILE = "employee_records.txt";
+  const USERS_FILE = "hr_users.txt";
+  const STORE_KEYS = {
+    [EMPLOYEES_FILE]: "cg-cis261-employee-records",
+    [USERS_FILE]: "cg-cis261-hr-users",
+  };
+  const RULE = "=".repeat(50);
+  const DASH = "-".repeat(50);
+
+  const out = document.getElementById("emp-output");
+  const choicesEl = document.getElementById("emp-choices");
+  const inputArea = document.getElementById("emp-input-area");
+  const input = document.getElementById("emp-text-input");
+  const sendBtn = document.getElementById("emp-send-btn");
+  const clearBtn = document.getElementById("emp-clear-btn");
+
+  let pending = null;          // current input handler
+  const memoryStore = {};      // fallback when localStorage is unavailable
+
+  // ---------- "file" storage (one localStorage key per file) ----------
+  function readFile(name) {
+    try {
+      const raw = localStorage.getItem(STORE_KEYS[name]);
+      if (raw !== null) return JSON.parse(raw);
+      return null;
+    } catch (e) {
+      return name in memoryStore ? memoryStore[name].slice() : null;
+    }
+  }
+
+  function writeFile(name, lines) {
+    memoryStore[name] = lines.slice();
+    try { localStorage.setItem(STORE_KEYS[name], JSON.stringify(lines)); } catch (e) { /* memory only */ }
+  }
+
+  function clearFiles() {
+    for (const name of Object.keys(STORE_KEYS)) {
+      delete memoryStore[name];
+      try { localStorage.removeItem(STORE_KEYS[name]); } catch (e) { /* nothing to clear */ }
+    }
+  }
+
+  // ---------- helpers ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtYMD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function parseYMD(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) throw new Error(`time data '${s}' does not match format '%Y-%m-%d'`);
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  const money = (n) => `$${n.toFixed(2)}`;
+  // Python writes floats like 39.0, so match that in the "file"
+  const pyFloat = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+  const label = (text) => text.padEnd(38, " ");
+  const sumLabel = (text) => text.padEnd(32, " ");
+
+  // ---------- classes ----------
+  class Employee {
+    constructor(firstName, lastName, employeeId, hours, rate, recordDateStr = null) {
+      this.firstName = firstName;
+      this.lastName = lastName;
+      this.employeeId = employeeId;
+      this.hours = hours;
+      this.rate = rate;
+      this.recordDate = recordDateStr === null ? new Date() : parseYMD(recordDateStr);
+      this.grossPay = 0.0;
+      this.deductions = 0.0;
+      this.netPay = 0.0;
+      this.calculateGrossPay();
+      this.calculateDeductions();
+      this.calculateNetPay();
+    }
+
+    calculateGrossPay() {
+      if (this.hours <= 40) {
+        this.grossPay = this.hours * this.rate;
+      } else {
+        const overtimeHours = this.hours - 40;
+        this.grossPay = (40 * this.rate) + (overtimeHours * this.rate * 1.5);
+      }
+    }
+
+    // 25% total: Federal 15%, State 5%, Benefits 5%
+    calculateDeductions() { this.deductions = this.grossPay * 0.25; }
+
+    calculateNetPay() { this.netPay = this.grossPay - this.deductions; }
+
+    workedOvertime() { return this.hours > 40; }
+
+    isHighEarner(minimum = 1000) { return this.grossPay >= minimum; }
+
+    toFileString() {
+      return [this.firstName, this.lastName, this.employeeId, pyFloat(this.hours), pyFloat(this.rate),
+        pyFloat(this.grossPay), pyFloat(this.deductions), pyFloat(this.netPay), fmtYMD(this.recordDate)].join("|");
+    }
+
+    toLines() {
+      return [
+        `${label("Name:")}${this.firstName} ${this.lastName}`,
+        `${label("Employee ID:")}${this.employeeId}`,
+        `${label("Hours Worked:")}${this.hours.toFixed(2)}`,
+        `${label("Hourly Rate:")}${money(this.rate)}`,
+        `${label("Gross Pay:")}${money(this.grossPay)}`,
+        `${label("Deductions:")}${money(this.deductions)}`,
+        `${label("Net Pay:")}${money(this.netPay)}`,
+        `${label("Date:")}${fmtYMD(this.recordDate)}`,
+      ];
+    }
+  }
+
+  class HRUser {
+    constructor(username, password, role, fullName) {
+      this.username = username;
+      this.password = password;
+      this.role = role;
+      this.fullName = fullName;
+    }
+  }
+
+  // ---------- terminal helpers ----------
+  function line(text, cls = "emp-text") {
+    const span = document.createElement("span");
+    span.className = `emp-line ${cls}`;
+    span.textContent = text;
+    out.appendChild(span);
+    out.scrollTop = out.scrollHeight;
+  }
+  function gap() {
+    const span = document.createElement("span");
+    span.className = "emp-gap";
+    out.appendChild(span);
+  }
+  const rule = () => line(RULE, "emp-rule");
+  const dash = () => line(DASH, "emp-rule");
+
+  function clearChoices() { choicesEl.innerHTML = ""; }
+
+  function setChoices(list) {
+    clearChoices();
+    list.forEach(({ label: text, value, green }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "emp-choice-btn" + (green ? " green" : "");
+      b.textContent = text;
+      b.addEventListener("click", () => submit(value));
+      choicesEl.appendChild(b);
+    });
+  }
+
+  // ask(prompt, handler, {password, choices, noText})
+  function ask(prompt, handler, opts = {}) {
+    if (prompt) line(prompt, "emp-prompt");
+    pending = { handler, password: !!opts.password };
+    setChoices(opts.choices || []);
+    if (opts.noText) {
+      inputArea.classList.add("hidden");
+    } else {
+      inputArea.classList.remove("hidden");
+      input.type = opts.password ? "password" : "text";
+      input.value = "";
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  function submit(value) {
+    if (!pending) return;
+    const { handler, password } = pending;
+    pending = null;
+    clearChoices();
+    const shown = password ? "*".repeat(value.length) : value;
+    if (shown) line(`> ${shown}`, "emp-echo");
+    handler(value);
+  }
+
+  sendBtn.addEventListener("click", () => submit(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submit(input.value); }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    clearFiles();
+    gap();
+    line(`[${EMPLOYEES_FILE} and ${USERS_FILE} cleared — reload or log out to start fresh]`, "emp-system");
+  });
+
+  // Pipes would break the file format, so swap them out of anything typed in
+  const clean = (s) => s.trim().replace(/\|/g, "/");
+
+  // ---------- security functions ----------
+  function createDefaultUsers() {
+    return [
+      new HRUser("hrmanager", "hr2024", "HR Manager", "Admin User"),
+      new HRUser("hrstaff", "staff123", "HR Staff", "Staff User"),
+    ];
+  }
+
+  function displayLoginScreen() {
+    gap();
+    rule();
+    line("     Employee Management System - Login", "emp-head");
+    rule();
+  }
+
+  function authenticateUser(users, username, password) {
+    for (const user of users) {
+      if (user.username === username && user.password === password) return user;
+    }
+    return null;
+  }
+
+  function displayAccessGranted(username, role) {
+    gap();
+    line("Access Granted.", "emp-ok");
+    line(`Welcome, ${username}! You are logged in as: ${role}`);
+    line(role === "HR Manager"
+      ? "Permissions: Process records, view reports, manage user accounts"
+      : "Permissions: View reports only");
+  }
+
+  function displayAccessDenied() {
+    gap();
+    line("Access denied. Invalid username or password.", "emp-bad");
+    line("The program will now exit.");
+  }
+
+  // ---------- user management ----------
+  function saveUsersToFile(users) {
+    writeFile(USERS_FILE, users.map((u) => `${u.username}|${u.password}|${u.role}|${u.fullName}`));
+    line(`${users.length} user(s) saved to ${USERS_FILE}.`);
+  }
+
+  function loadUsersFromFile() {
+    const lines = readFile(USERS_FILE);
+    if (lines === null) {
+      line(`No user file found (${USERS_FILE}). Creating default users.`);
+      return createDefaultUsers();
+    }
+    const users = [];
+    try {
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l) continue;
+        const parts = l.split("|");
+        users.push(new HRUser(parts[0], parts[1], parts[2], parts[3]));
+      }
+    } catch (e) {
+      line(`Error loading users: ${e.message}`, "emp-bad");
+    }
+    return users;
+  }
+
+  function displayAllUsers(users) {
+    gap();
+    line("--- All Users ---", "emp-head");
+    users.forEach((u, i) => {
+      line(`${i + 1}. Username: ${u.username} | Role: ${u.role} | Name: ${u.fullName}`);
+    });
+  }
+
+  function addNewUser(users, done) {
+    gap();
+    line("--- Add New User ---", "emp-head");
+
+    function askUsername() {
+      ask("Enter new username:", (raw) => {
+        const username = clean(raw);
+        if (!username) { line("Username can't be blank.", "emp-system"); return askUsername(); }
+        if (users.some((u) => u.username === username)) {
+          line("That username is already taken.", "emp-system");
+          return askUsername();
+        }
+        askPassword(username);
+      });
+    }
+
+    function askPassword(username) {
+      ask("Enter new password:", (raw) => {
+        const password = clean(raw);
+        if (!password) { line("Password can't be blank.", "emp-system"); return askPassword(username); }
+        askRole(username, password);
+      }, { password: true });
+    }
+
+    function askRole(username, password) {
+      ask("Enter role (HR Manager or HR Staff):", (raw) => {
+        const role = raw.trim();
+        if (role !== "HR Manager" && role !== "HR Staff") {
+          line("Role must be exactly 'HR Manager' or 'HR Staff'.", "emp-system");
+          return askRole(username, password);
+        }
+        askFullName(username, password, role);
+      }, { choices: [
+        { label: "HR Manager", value: "HR Manager" },
+        { label: "HR Staff", value: "HR Staff", green: true },
+      ] });
+    }
+
+    function askFullName(username, password, role) {
+      ask("Enter full name:", (raw) => {
+        const fullName = clean(raw);
+        if (!fullName) { line("Full name can't be blank.", "emp-system"); return askFullName(username, password, role); }
+        users.push(new HRUser(username, password, role, fullName));
+        line(`User '${username}' added with role ${role}.`, "emp-ok");
+        done();
+      });
+    }
+
+    askUsername();
+  }
+
+  function manageUserAccounts(users, done) {
+    gap();
+    line("--- User Management ---", "emp-head");
+    line("1. Add New User");
+    line("2. View All Users");
+    line("3. Return to Main Menu");
+    const again = () => manageUserAccounts(users, done);
+
+    ask("Enter your choice:", (raw) => {
+      const choice = raw.trim();
+      if (choice === "1") {
+        addNewUser(users, () => { saveUsersToFile(users); again(); });
+      } else if (choice === "2") {
+        displayAllUsers(users);
+        again();
+      } else if (choice === "3") {
+        done();
+      } else {
+        line("Invalid choice. Please try again.", "emp-bad");
+        again();
+      }
+    }, { choices: [
+      { label: "1. Add New User", value: "1" },
+      { label: "2. View All Users", value: "2" },
+      { label: "3. Return", value: "3" },
+    ] });
+  }
+
+  // ---------- employee file functions ----------
+  function saveRecordsToFile(employees) {
+    writeFile(EMPLOYEES_FILE, employees.map((e) => e.toFileString()));
+    gap();
+    line(`${employees.length} record(s) saved to ${EMPLOYEES_FILE}.`, "emp-ok");
+  }
+
+  function loadRecordsFromFile() {
+    const lines = readFile(EMPLOYEES_FILE);
+    if (lines === null) {
+      line(`No saved file found (${EMPLOYEES_FILE}). Starting with no records.`);
+      return [];
+    }
+    const employees = [];
+    try {
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l) continue;
+        const parts = l.split("|");
+        employees.push(new Employee(parts[0], parts[1], parts[2],
+          parseFloat(parts[3]), parseFloat(parts[4]), parts[8]));
+      }
+    } catch (e) {
+      line(`Error loading records: ${e.message}`, "emp-bad");
+    }
+    return employees;
+  }
+
+  // ---------- menu handlers ----------
+  function processEmployeeRecords(done) {
+    const employees = loadRecordsFromFile();
+    line(`Loaded ${employees.length} existing employee record(s).`);
+    line("Hours over 40 are paid at 1.5x. Deductions are 25% of gross pay.");
+    line("Type ESC for the first name when you are done.");
+
+    function askFirst() {
+      ask("Enter employees first name (or ESC to quit):", (raw) => {
+        if (raw.trim().toUpperCase() === "ESC") return finish();
+        const first = clean(raw);
+        if (!first) { line("First name can't be blank.", "emp-system"); return askFirst(); }
+        askLast(first);
+      }, { choices: [{ label: "ESC", value: "ESC" }] });
+    }
+
+    function askLast(first) {
+      ask("Enter employees last name:", (raw) => {
+        const last = clean(raw);
+        if (!last) { line("Last name can't be blank.", "emp-system"); return askLast(first); }
+        askId(first, last);
+      });
+    }
+
+    function askId(first, last) {
+      ask("Enter employee ID:", (raw) => {
+        const id = clean(raw);
+        if (!id) { line("Employee ID can't be blank.", "emp-system"); return askId(first, last); }
+        askHours(first, last, id);
+      });
+    }
+
+    function askNumber(prompt, onValue, retry) {
+      ask(prompt, (raw) => {
+        const v = raw.trim();
+        if (!/^\d+(\.\d+)?$/.test(v)) { line("Please enter a number, like 40 or 12.50.", "emp-system"); return retry(); }
+        onValue(parseFloat(v));
+      });
+    }
+
+    function askHours(first, last, id) {
+      askNumber("Enter hours worked:", (hours) => askRate(first, last, id, hours),
+        () => askHours(first, last, id));
+    }
+
+    function askRate(first, last, id, hours) {
+      askNumber("Enter hourly rate:", (rate) => record(new Employee(first, last, id, hours, rate)),
+        () => askRate(first, last, id, hours));
+    }
+
+    function record(employee) {
+      gap();
+      dash();
+      employee.toLines().forEach((l) => line(l));
+      dash();
+      employees.push(employee);
+      askFirst();
+    }
+
+    function finish() {
+      saveRecordsToFile(employees);
+      done();
+    }
+
+    askFirst();
+  }
+
+  function generateReport(employees) {
+    if (employees.length === 0) {
+      gap();
+      line("No employee records to report.");
+      return;
+    }
+
+    gap();
+    rule();
+    line("              Employee Report", "emp-head");
+    rule();
+    employees.forEach((e, i) => {
+      gap();
+      line(`Employee Record #${i + 1}`, "emp-head");
+      e.toLines().forEach((l) => line(l));
+    });
+
+    const grossPays = employees.map((e) => e.grossPay);
+    const totalGross = grossPays.reduce((a, b) => a + b, 0);
+    const averageGross = totalGross / grossPays.length;
+    const highestGross = Math.max(...grossPays);
+    const lowestGross = Math.min(...grossPays);
+    const totalDeductions = employees.reduce((a, e) => a + e.deductions, 0);
+    const totalNet = employees.reduce((a, e) => a + e.netPay, 0);
+
+    let overtimeCount = 0;
+    let highEarnerCount = 0;
+    for (const e of employees) {
+      if (e.workedOvertime()) overtimeCount += 1;
+      if (e.isHighEarner()) highEarnerCount += 1;
+    }
+
+    gap();
+    rule();
+    line("================ Payroll Summary ================", "emp-head");
+    line(`${sumLabel("Total Employees:")}${employees.length}`);
+    line(`${sumLabel("Total Gross Pay:")}${money(totalGross)}`);
+    line(`${sumLabel("Total Deductions:")}${money(totalDeductions)}`);
+    line(`${sumLabel("Total Net Pay:")}${money(totalNet)}`);
+    line(`${sumLabel("Average Gross Pay:")}${money(averageGross)}`);
+    line(`${sumLabel("Highest Gross Pay:")}${money(highestGross)}`);
+    line(`${sumLabel("Lowest Gross Pay:")}${money(lowestGross)}`);
+    line(`${sumLabel("Overtime Employees:")}${overtimeCount}`);
+    line(`${sumLabel("High Earners (>= $1000):")}${highEarnerCount}`);
+    rule();
+  }
+
+  function viewReports(done) {
+    generateReport(loadRecordsFromFile());
+    done();
+  }
+
+  // ---------- menu ----------
+  function displayMenu(role) {
+    gap();
+    rule();
+    line("MAIN MENU", "emp-head");
+    if (role === "HR Manager") {
+      line("1. Process Employee Records");
+      line("2. View Reports");
+      line("3. Manage User Accounts");
+      line("4. Exit");
+    } else {
+      line("1. View Reports");
+      line("2. Exit");
+    }
+  }
+
+  function exitProgram(users) {
+    saveUsersToFile(users);
+    line("Goodbye!");
+    ask("", () => { out.innerHTML = ""; main(); },
+      { noText: true, choices: [{ label: "Log in again", value: "", green: true }] });
+  }
+
+  function mainMenu(user, users) {
+    displayMenu(user.role);
+    const isManager = user.role === "HR Manager";
+    const choices = isManager
+      ? [
+          { label: "1. Process Records", value: "1" },
+          { label: "2. View Reports", value: "2" },
+          { label: "3. Manage Users", value: "3" },
+          { label: "4. Exit", value: "4" },
+        ]
+      : [
+          { label: "1. View Reports", value: "1" },
+          { label: "2. Exit", value: "2" },
+        ];
+    const again = () => mainMenu(user, users);
+
+    ask("Enter your choice:", (raw) => {
+      const choice = raw.trim();
+      // Role is checked before the number, same as the Python routing
+      if (isManager) {
+        if (choice === "1") processEmployeeRecords(again);
+        else if (choice === "2") viewReports(again);
+        else if (choice === "3") manageUserAccounts(users, again);
+        else if (choice === "4") exitProgram(users);
+        else { line("Invalid choice. Please try again.", "emp-bad"); again(); }
+      } else {
+        if (choice === "1") viewReports(again);
+        else if (choice === "2") exitProgram(users);
+        else { line("Invalid choice. Please try again.", "emp-bad"); again(); }
+      }
+    }, { choices });
+  }
+
+  function main() {
+    const users = loadUsersFromFile();
+    displayLoginScreen();
+    ask("Username:", (username) => {
+      ask("Password:", (password) => {
+        const currentUser = authenticateUser(users, username, password);
+        if (currentUser === null) {
+          displayAccessDenied();
+          ask("", () => { out.innerHTML = ""; main(); },
+            { noText: true, choices: [{ label: "Try again", value: "", green: true }] });
+          return;
+        }
+        displayAccessGranted(currentUser.username, currentUser.role);
+        mainMenu(currentUser, users);
+      }, { password: true });
+    });
+  }
+
+  main();
+})();
+</script>
