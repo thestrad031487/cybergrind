@@ -1,0 +1,703 @@
+<style>
+  .cg-lib {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .cg-lib-header {
+    text-align: center;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .cg-lib-header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 700;
+    color: #f0f0f0;
+    margin-bottom: 0.4rem;
+  }
+
+  .cg-lib-header .cg-lib-sub {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.75rem;
+  }
+
+  .cg-lib-header .cg-lib-icon {
+    font-size: 1.5rem;
+    letter-spacing: 6px;
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  /* Terminal output */
+  #lib-output {
+    background: #0d0d0d;
+    border: 1px solid #1e1e1e;
+    border-left: 3px solid #e8720c;
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    min-height: 160px;
+    max-height: 520px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    margin-bottom: 1.25rem;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  #lib-output .lib-line   { display: block; animation: lib-fade 0.2s ease; }
+  #lib-output .lib-gap    { display: block; height: 0.6em; }
+  #lib-output .lib-text   { color: #ccc; }
+  #lib-output .lib-rule   { color: #333; }
+  #lib-output .lib-head   { color: #f0f0f0; font-weight: 700; }
+  #lib-output .lib-prompt { color: #e8720c; font-weight: 600; }
+  #lib-output .lib-echo   { color: #4ade80; font-weight: 600; }
+  #lib-output .lib-ok     { color: #4ade80; }
+  #lib-output .lib-bad    { color: #f87171; font-weight: 700; }
+  #lib-output .lib-system { color: #555; font-style: italic; }
+
+  @keyframes lib-fade {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Input row */
+  #lib-input-area {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  #lib-input-area.hidden { display: none; }
+
+  #lib-text-input {
+    flex: 1;
+    min-width: 0;
+    background: #111;
+    border: 1px solid #2a2a2a;
+    border-bottom: 2px solid #e8720c;
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    color: #f0f0f0;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+
+  #lib-text-input:focus {
+    border-color: #e8720c;
+    box-shadow: 0 2px 0 rgba(232,114,12,0.4);
+  }
+
+  #lib-text-input::placeholder { color: #444; font-style: italic; }
+
+  #lib-send-btn {
+    background: #e8720c;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  #lib-send-btn:hover  { background: #c45e08; }
+  #lib-send-btn:active { transform: scale(0.97); }
+
+  /* Quick-pick buttons */
+  #lib-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .lib-choice-btn {
+    background: transparent;
+    border: 1px solid #e8720c;
+    color: #e8720c;
+    border-radius: 3px;
+    padding: 9px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
+    font-family: inherit;
+  }
+
+  .lib-choice-btn:hover  { background: #e8720c; color: #fff; }
+  .lib-choice-btn:active { transform: scale(0.97); }
+
+  .lib-choice-btn.green { border-color: #4ade80; color: #4ade80; }
+  .lib-choice-btn.green:hover { background: #4ade80; color: #000; }
+
+  /* Project meta */
+  .cg-lib-meta {
+    background: #0d0d0d;
+    border: 1px solid #1a1a1a;
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: #555;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1.5rem;
+  }
+
+  @media (max-width: 500px) {
+    .cg-lib-meta { grid-template-columns: 1fr; }
+    #lib-output { padding: 1rem; font-size: 0.8rem; }
+  }
+
+  .cg-lib-meta-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #444;
+    margin-bottom: 0.1rem;
+  }
+
+  .cg-lib-meta-value { color: #888; }
+  .cg-lib-meta-value code { color: #e8720c; background: transparent; padding: 0; }
+
+  .cg-lib-notes {
+    grid-column: 1 / -1;
+    color: #777;
+    line-height: 1.6;
+  }
+
+  .cg-lib-download {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .cg-lib-download a,
+  .cg-lib-download button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.83rem;
+    color: #e8720c;
+    background: transparent;
+    text-decoration: none;
+    border: 1px solid rgba(232,114,12,0.3);
+    border-radius: 3px;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .cg-lib-download a:hover,
+  .cg-lib-download button:hover {
+    background: rgba(232,114,12,0.08);
+    border-color: #e8720c;
+  }
+</style>
+
+<div class="cg-lib">
+  <div class="cg-lib-header">
+    <h1>Library Book Tracker</h1>
+    <div class="cg-lib-sub">CIS261 · Object-Oriented Programming &amp; Security · Python, ported to the browser</div>
+    <span class="cg-lib-icon">📚 🔐 📚</span>
+  </div>
+
+  <div id="lib-output" aria-live="polite"></div>
+
+  <div id="lib-choices"></div>
+
+  <div id="lib-input-area" class="hidden">
+    <input id="lib-text-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type here and press Enter" />
+    <button id="lib-send-btn" type="button">Enter</button>
+  </div>
+
+  <div class="cg-lib-meta">
+    <div>
+      <div class="cg-lib-meta-label">Course</div>
+      <div class="cg-lib-meta-value">CIS261 Object-Oriented Programming, Strayer University</div>
+    </div>
+    <div>
+      <div class="cg-lib-meta-label">Author</div>
+      <div class="cg-lib-meta-value">Jason Wacker</div>
+    </div>
+    <div>
+      <div class="cg-lib-meta-label">Concepts</div>
+      <div class="cg-lib-meta-value">Classes, objects, methods, encapsulation, authentication, role-based authorization, file persistence</div>
+    </div>
+    <div>
+      <div class="cg-lib-meta-label">Demo logins</div>
+      <div class="cg-lib-meta-value">Admin: <code>admin</code> / <code>library2024</code><br>Staff: <code>staff</code> / <code>books123</code></div>
+    </div>
+    <div class="cg-lib-notes">
+      The original is a Python console app that saves records to <code>checkouts.txt</code>. This version keeps the same classes, menus, and fee rules, but stores records in your browser instead of a file, so anything you enter stays on your machine. The demo logins are hardcoded on purpose because that's what the lab called for. A real app would hash passwords and never ship them in source.
+    </div>
+  </div>
+
+  <div class="cg-lib-download">
+    <a href="/downloads/CIS261_libraryBook_Tracker_WK5.py" download>⬇ Python source</a>
+    <a href="https://github.com/thestrad031487/cis261-library-tracker" target="_blank" rel="noopener">GitHub repo ↗</a>
+    <button id="lib-clear-btn" type="button">Clear saved records</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const FILENAME = "checkouts.txt";
+  const STORE_KEY = "cg-cis261-checkouts";
+  const RULE = "=".repeat(50);
+  const WIDE_RULE = "=".repeat(60);
+
+  const out = document.getElementById("lib-output");
+  const choicesEl = document.getElementById("lib-choices");
+  const inputArea = document.getElementById("lib-input-area");
+  const input = document.getElementById("lib-text-input");
+  const sendBtn = document.getElementById("lib-send-btn");
+  const clearBtn = document.getElementById("lib-clear-btn");
+
+  let pending = null;   // current input handler
+  let memoryStore = null; // fallback when localStorage is unavailable
+
+  // ---------- "file" storage ----------
+  function readFileLines() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw !== null) return JSON.parse(raw);
+      return null;
+    } catch (e) {
+      return memoryStore === null ? null : memoryStore.slice();
+    }
+  }
+
+  function appendFileLines(lines) {
+    const existing = readFileLines() || [];
+    const updated = existing.concat(lines);
+    memoryStore = updated.slice();
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(updated)); } catch (e) { /* memory only */ }
+  }
+
+  function clearFile() {
+    memoryStore = null;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* nothing to clear */ }
+  }
+
+  // ---------- date helpers ----------
+  function addDays(date, n) {
+    const d = new Date(date.getTime());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtMDY = (d) => `${pad(d.getMonth() + 1)}/${pad(d.getDate())}/${d.getFullYear()}`;
+  const fmtYMD = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function parseYMD(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) throw new Error(`time data '${s}' does not match format '%Y-%m-%d'`);
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  const money = (n) => `$${n.toFixed(2)}`;
+
+  // ---------- classes ----------
+  class Checkout {
+    constructor(title, borrower, days, condition, checkoutDateStr = null) {
+      this.title = title;
+      this.borrower = borrower;
+      this.days = days;
+      this.condition = condition;
+      if (checkoutDateStr === null) {
+        this.returnDate = new Date();
+        this.checkoutDate = addDays(this.returnDate, -days);
+      } else {
+        this.checkoutDate = parseYMD(checkoutDateStr);
+        this.returnDate = addDays(this.checkoutDate, days);
+      }
+      this.dueDate = addDays(this.checkoutDate, 14);
+      this.lateFee = 0;
+      this.damageFee = 0;
+      this.totalFee = 0;
+      this.calculateFees();
+    }
+
+    calculateFees() {
+      if (this.days > 14) this.lateFee = (this.days - 14) * 0.25;
+      if (this.condition === "Good") this.damageFee = 0;
+      else if (this.condition === "Fair") this.damageFee = 5;
+      else if (this.condition === "Damaged") this.damageFee = 15;
+      this.totalFee = this.lateFee + this.damageFee;
+    }
+
+    isOverdue() { return this.days > 14; }
+    isDamaged() { return this.condition === "Fair" || this.condition === "Damaged"; }
+
+    toFileString() {
+      return `${this.title}|${this.borrower}|${this.days}|${this.condition}|${this.totalFee.toFixed(2)}|${fmtYMD(this.checkoutDate)}`;
+    }
+  }
+
+  class LibrarianUser {
+    constructor(username, password, role) {
+      this.username = username;
+      this.password = password;
+      this.role = role;
+    }
+  }
+
+  function createDefaultUsers() {
+    return [
+      new LibrarianUser("admin", "library2024", "Admin"),
+      new LibrarianUser("staff", "books123", "Staff"),
+    ];
+  }
+
+  function authenticateUser(users, username, password) {
+    for (const user of users) {
+      if (user.username === username && user.password === password) return user;
+    }
+    return null;
+  }
+
+  // ---------- terminal helpers ----------
+  function line(text, cls = "lib-text") {
+    const span = document.createElement("span");
+    span.className = `lib-line ${cls}`;
+    span.textContent = text;
+    out.appendChild(span);
+    out.scrollTop = out.scrollHeight;
+  }
+  function gap() {
+    const span = document.createElement("span");
+    span.className = "lib-gap";
+    out.appendChild(span);
+  }
+  const rule = (wide) => line(wide ? WIDE_RULE : RULE, "lib-rule");
+
+  function clearChoices() { choicesEl.innerHTML = ""; }
+
+  function setChoices(list) {
+    clearChoices();
+    list.forEach(({ label, value, green }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lib-choice-btn" + (green ? " green" : "");
+      b.textContent = label;
+      b.addEventListener("click", () => submit(value));
+      choicesEl.appendChild(b);
+    });
+  }
+
+  // ask(prompt, handler, {password, choices, noText})
+  function ask(prompt, handler, opts = {}) {
+    line(prompt, "lib-prompt");
+    pending = { handler, password: !!opts.password };
+    setChoices(opts.choices || []);
+    if (opts.noText) {
+      inputArea.classList.add("hidden");
+    } else {
+      inputArea.classList.remove("hidden");
+      input.type = opts.password ? "password" : "text";
+      input.value = "";
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  // "Press Enter to continue..." equivalent
+  function pause(prompt, next) {
+    ask(prompt, () => next(), { noText: true, choices: [{ label: "Continue ⏎", value: "", green: true }] });
+  }
+
+  function submit(value) {
+    if (!pending) return;
+    const { handler, password } = pending;
+    pending = null;
+    clearChoices();
+    const shown = password ? "*".repeat(value.length) : value;
+    if (shown) line(`> ${shown}`, "lib-echo");
+    handler(value);
+  }
+
+  sendBtn.addEventListener("click", () => submit(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); submit(input.value); }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    clearFile();
+    gap();
+    line(`[${FILENAME} cleared]`, "lib-system");
+  });
+
+  // ---------- screens ----------
+  function displayLoginScreen() {
+    rule();
+    line("LIBRARY BOOK TRACKER - SECURE LOGIN", "lib-head");
+    rule();
+    line("Please log in to continue");
+    rule();
+    gap();
+  }
+
+  function displayAccessGranted(username, role) {
+    gap();
+    rule();
+    line("ACCESS GRANTED", "lib-ok");
+    rule();
+    line(`Welcome, ${username}!`);
+    line(`Your Role: ${role}`);
+    gap();
+    line(role === "Admin" ? "Full Access: Process returns + Generate reports"
+                          : "Read-Only Access: Generate reports only");
+    rule();
+    gap();
+  }
+
+  function displayAccessDenied() {
+    gap();
+    rule();
+    line("ACCESS DENIED", "lib-bad");
+    rule();
+    line("Invalid username or password.");
+    gap();
+    rule();
+  }
+
+  function displayMenu(role) {
+    gap();
+    rule();
+    line(`MAIN MENU - ${role} Access`, "lib-head");
+    rule();
+    if (role === "Admin") {
+      line("1. Process Book Returns");
+      line("2. Generate Reports");
+      line("3. Exit");
+    } else {
+      line("1. Generate Reports");
+      line("2. Exit");
+    }
+    rule();
+  }
+
+  function saveCheckoutsToFile(checkouts) {
+    appendFileLines(checkouts.map((c) => c.toFileString()));
+    gap();
+    rule();
+    line("FILE SAVE SUCCESSFUL", "lib-ok");
+    rule();
+    line(`Saved ${checkouts.length} record(s) to: ${FILENAME}`);
+    rule();
+  }
+
+  function loadCheckoutsFromFile() {
+    const lines = readFileLines();
+    if (lines === null) {
+      line(`No previous data found in ${FILENAME}`);
+      return [];
+    }
+    const checkouts = [];
+    try {
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l) continue;
+        const parts = l.split("|");
+        checkouts.push(new Checkout(parts[0], parts[1], parseInt(parts[2], 10), parts[3], parts[5]));
+      }
+      line(`Loaded ${checkouts.length} record(s) from ${FILENAME}`);
+    } catch (e) {
+      line(`Error reading file: ${e.message}`, "lib-bad");
+    }
+    return checkouts;
+  }
+
+  function generateReport(checkouts, done) {
+    const today = fmtMDY(new Date());
+    gap();
+    rule(true);
+    line("     LIBRARY BOOK TRACKER - COMPLETE REPORT", "lib-head");
+    line(`     Report Date: ${today}`);
+    rule(true);
+    gap();
+    line(`Total Checkouts in System: ${checkouts.length}`);
+    gap();
+    line("--- All Checkouts ---");
+    checkouts.forEach((c, i) => {
+      gap();
+      line(`${i + 1}. ${c.title} - ${c.borrower}`);
+      line(`    Checked Out: ${fmtMDY(c.checkoutDate)} | Due: ${fmtMDY(c.dueDate)} | Returned: ${fmtMDY(c.returnDate)}`);
+      line(`    Days: ${c.days}, Condition: ${c.condition}, Fee: ${money(c.totalFee)}`);
+    });
+    const fees = checkouts.map((c) => c.totalFee);
+    const totalFees = fees.reduce((a, b) => a + b, 0);
+    const averageFee = totalFees / fees.length;
+    const overdueCount = checkouts.filter((c) => c.isOverdue()).length;
+    const damagedCount = checkouts.filter((c) => c.isDamaged()).length;
+    gap();
+    line("--- Statistics ---");
+    line(`Total Fees Collected:       ${money(totalFees)}`);
+    line(`Average Fee per Checkout:   ${money(averageFee)}`);
+    line(`Overdue Returns:            ${overdueCount}`);
+    line(`Damaged Books:              ${damagedCount}`);
+    gap();
+    rule(true);
+    pause("Press Enter to return to menu...", done);
+  }
+
+  function generateReports(done) {
+    gap();
+    rule();
+    line("GENERATE REPORTS", "lib-head");
+    rule();
+    const checkouts = loadCheckoutsFromFile();
+    if (checkouts.length === 0) {
+      gap();
+      line("No checkout records found in system.");
+      pause("Press Enter to continue...", done);
+      return;
+    }
+    generateReport(checkouts, done);
+  }
+
+  function processReturns(done) {
+    gap();
+    rule();
+    line("PROCESS BOOK RETURNS", "lib-head");
+    rule();
+    line("Tip: Type 'ESC' when finished");
+    const batch = [];
+
+    const clean = (s) => s.trim().replace(/\|/g, "/");
+
+    function askTitle() {
+      gap();
+      line("--- Enter Book Return Information ---");
+      ask("Book title (or type 'ESC' to finish):", (title) => {
+        if (title.trim().toUpperCase() === "ESC") return finish();
+        if (!clean(title)) { line("Title can't be blank.", "lib-system"); return askTitle(); }
+        askBorrower(clean(title));
+      }, { choices: [{ label: "ESC", value: "ESC" }] });
+    }
+
+    function askBorrower(title) {
+      ask("Borrower name:", (borrower) => {
+        if (!clean(borrower)) { line("Borrower can't be blank.", "lib-system"); return askBorrower(title); }
+        askDays(title, clean(borrower));
+      });
+    }
+
+    function askDays(title, borrower) {
+      ask("Days borrowed:", (raw) => {
+        const v = raw.trim();
+        if (!/^\d+$/.test(v)) { line("Please enter a whole number of days.", "lib-system"); return askDays(title, borrower); }
+        askCondition(title, borrower, parseInt(v, 10));
+      });
+    }
+
+    function askCondition(title, borrower, days) {
+      line("Condition options: Good, Fair, Damaged");
+      ask("Book condition:", (raw) => {
+        const v = raw.trim().toLowerCase();
+        const condition = { good: "Good", fair: "Fair", damaged: "Damaged" }[v];
+        if (!condition) { line("Please choose Good, Fair, or Damaged.", "lib-system"); return askCondition(title, borrower, days); }
+        record(new Checkout(title, borrower, days, condition));
+      }, { choices: [
+        { label: "Good", value: "Good", green: true },
+        { label: "Fair", value: "Fair" },
+        { label: "Damaged", value: "Damaged" },
+      ] });
+    }
+
+    function record(checkout) {
+      gap();
+      rule();
+      line("CHECKOUT PROCESSED", "lib-ok");
+      line(`Date: ${fmtMDY(new Date())}`);
+      rule();
+      line(`Book Title:      ${checkout.title}`);
+      line(`Borrower:        ${checkout.borrower}`);
+      line(`Days Borrowed:   ${checkout.days}`);
+      line(`Book Condition:  ${checkout.condition}`);
+      line(`Total Fee:       ${money(checkout.totalFee)}`);
+      rule();
+      line("Book return recorded successfully!", "lib-ok");
+      batch.push(checkout);
+      askTitle();
+    }
+
+    function finish() {
+      if (batch.length > 0) saveCheckoutsToFile(batch);
+      else { gap(); line("No books were processed."); }
+      done();
+    }
+
+    askTitle();
+  }
+
+  function logout(user) {
+    gap();
+    line(`Thank you, ${user.username}!`);
+    line("Logging out...");
+    ask("Session ended.", () => { out.innerHTML = ""; main(); },
+      { noText: true, choices: [{ label: "Log in again", value: "", green: true }] });
+  }
+
+  function mainMenu(user) {
+    displayMenu(user.role);
+    const isAdmin = user.role === "Admin";
+    const choices = isAdmin
+      ? [{ label: "1. Process Book Returns", value: "1" }, { label: "2. Generate Reports", value: "2" }, { label: "3. Exit", value: "3" }]
+      : [{ label: "1. Generate Reports", value: "1" }, { label: "2. Exit", value: "2" }];
+    const again = () => mainMenu(user);
+
+    ask("Enter your choice:", (raw) => {
+      const choice = raw.trim();
+      if (choice === "1") {
+        if (isAdmin) processReturns(again);
+        else generateReports(again);
+      } else if (choice === "2") {
+        if (isAdmin) generateReports(again);
+        else logout(user);
+      } else if (choice === "3" && isAdmin) {
+        logout(user);
+      } else {
+        gap();
+        line("Invalid choice. Please try again.", "lib-bad");
+        again();
+      }
+    }, { choices });
+  }
+
+  function main() {
+    const validUsers = createDefaultUsers();
+    displayLoginScreen();
+    ask("Username:", (username) => {
+      ask("Password:", (password) => {
+        const currentUser = authenticateUser(validUsers, username, password);
+        if (currentUser === null) {
+          displayAccessDenied();
+          ask("", () => { out.innerHTML = ""; main(); },
+            { noText: true, choices: [{ label: "Try again", value: "", green: true }] });
+          return;
+        }
+        displayAccessGranted(currentUser.username, currentUser.role);
+        pause("Press Enter to continue...", () => mainMenu(currentUser));
+      }, { password: true });
+    });
+  }
+
+  main();
+})();
+</script>
