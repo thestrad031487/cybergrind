@@ -3,7 +3,7 @@
   "BE": {
    "fetches": 2,
    "network": "",
-   "scanners": 2,
+   "scanners": 0,
    "services": {},
    "uses": 0,
    "writes": []
@@ -11,7 +11,7 @@
   "BR": {
    "fetches": 1,
    "network": "",
-   "scanners": 0,
+   "scanners": 1,
    "services": {},
    "uses": 0,
    "writes": []
@@ -27,43 +27,55 @@
   "DE": {
    "fetches": 3,
    "network": "",
-   "scanners": 1,
+   "scanners": 2,
    "services": {},
    "uses": 0,
    "writes": []
   },
   "FR": {
-   "fetches": 0,
+   "fetches": 1,
    "network": "mixed",
-   "scanners": 0,
+   "scanners": 1,
    "services": {
-    "Bedrock": 1,
-    "GetSMSAttributes": 10,
-    "SES": 48,
-    "STS": 11
+    "GetSMSAttributes": 1,
+    "SES": 18,
+    "STS": 5
    },
-   "uses": 70,
+   "uses": 24,
    "writes": []
   },
   "GB": {
+   "fetches": 1,
+   "network": "",
+   "scanners": 0,
+   "services": {},
+   "uses": 0,
+   "writes": []
+  },
+  "ID": {
+   "fetches": 1,
+   "network": "isp",
+   "scanners": 0,
+   "services": {
+    "Bedrock": 14,
+    "DescribeEnvironments": 22,
+    "ListApps": 4,
+    "SES": 7,
+    "STS": 18,
+    "Service Quotas": 8
+   },
+   "uses": 88,
+   "writes": [
+    "Converse"
+   ]
+  },
+  "IL": {
    "fetches": 1,
    "network": "",
    "scanners": 1,
    "services": {},
    "uses": 0,
    "writes": []
-  },
-  "ID": {
-   "fetches": 0,
-   "network": "isp",
-   "scanners": 0,
-   "services": {
-    "Bedrock": 3
-   },
-   "uses": 3,
-   "writes": [
-    "Converse"
-   ]
   },
   "IN": {
    "fetches": 1,
@@ -73,109 +85,225 @@
    "uses": 0,
    "writes": []
   },
-  "JP": {
-   "fetches": 0,
+  "NL": {
+   "fetches": 2,
+   "network": "hosting",
+   "scanners": 0,
+   "services": {
+    "Bedrock": 13,
+    "EC2": 1,
+    "S3": 1,
+    "SES": 11,
+    "STS": 7
+   },
+   "uses": 33,
+   "writes": [
+    "Converse",
+    "InvokeModel"
+   ]
+  },
+  "PL": {
+   "fetches": 2,
    "network": "",
    "scanners": 1,
    "services": {},
    "uses": 0,
    "writes": []
   },
-  "NL": {
+  "SG": {
    "fetches": 2,
-   "network": "hosting",
-   "scanners": 1,
-   "services": {
-    "EC2": 3,
-    "SES": 4,
-    "STS": 2
-   },
-   "uses": 9,
-   "writes": [
-    "RunInstances"
-   ]
+   "network": "",
+   "scanners": 2,
+   "services": {},
+   "uses": 0,
+   "writes": []
   },
-  "US": {
-   "fetches": 4,
+  "TN": {
+   "fetches": 0,
    "network": "isp",
-   "scanners": 1,
+   "scanners": 0,
    "services": {
     "STS": 1
    },
    "uses": 1,
    "writes": []
+  },
+  "US": {
+   "fetches": 13,
+   "network": "mixed",
+   "scanners": 13,
+   "services": {
+    "Bedrock": 2,
+    "SES": 2,
+    "STS": 2
+   },
+   "uses": 6,
+   "writes": [
+    "InvokeModel"
+   ]
   }
  },
- "generated": "2026-12-14T13:45Z",
+ "generated": "2026-12-15T13:45Z",
  "handoffs": [
   {
+   "count": 7,
+   "from": "BR",
+   "kind": "aws",
+   "lag_h": 0.5,
+   "to": "ID"
+  },
+  {
    "count": 1,
-   "from": "BE",
+   "from": "CA",
    "kind": "aws",
-   "lag_h": 1.8,
+   "lag_h": 18.5,
    "to": "FR"
   },
   {
-   "count": 12,
+   "count": 15,
    "from": "CA",
    "kind": "aws",
-   "lag_h": 0.0,
-   "to": "FR"
+   "lag_h": 14.3,
+   "to": "ID"
   },
   {
-   "count": 3,
+   "count": 6,
    "from": "CA",
    "kind": "aws",
-   "lag_h": 0.1,
+   "lag_h": 25.1,
    "to": "NL"
   },
   {
-   "count": 12,
+   "count": 11,
    "from": "DE",
    "kind": "aws",
-   "lag_h": 1.8,
+   "lag_h": 142.7,
+   "to": "ID"
+  },
+  {
+   "count": 1,
+   "from": "FR",
+   "kind": "aws",
+   "lag_h": 7.8,
    "to": "FR"
   },
   {
    "count": 3,
-   "from": "GB",
+   "from": "FR",
    "kind": "aws",
-   "lag_h": 0.1,
+   "lag_h": 11.1,
    "to": "NL"
   },
   {
-   "count": 36,
-   "from": "NL",
+   "count": 2,
+   "from": "FR",
    "kind": "aws",
-   "lag_h": 64.9,
+   "lag_h": 4.9,
+   "to": "US"
+  },
+  {
+   "count": 1,
+   "from": "GB",
+   "kind": "aws",
+   "lag_h": 18.5,
    "to": "FR"
   },
   {
-   "count": 48,
+   "count": 15,
+   "from": "GB",
+   "kind": "aws",
+   "lag_h": 14.3,
+   "to": "ID"
+  },
+  {
+   "count": 6,
+   "from": "GB",
+   "kind": "aws",
+   "lag_h": 25.1,
+   "to": "NL"
+  },
+  {
+   "count": 9,
+   "from": "ID",
+   "kind": "aws",
+   "lag_h": 0.5,
+   "to": "ID"
+  },
+  {
+   "count": 3,
+   "from": "NL",
+   "kind": "aws",
+   "lag_h": 88.9,
+   "to": "FR"
+  },
+  {
+   "count": 72,
+   "from": "NL",
+   "kind": "aws",
+   "lag_h": 86.9,
+   "to": "ID"
+  },
+  {
+   "count": 9,
+   "from": "NL",
+   "kind": "aws",
+   "lag_h": 106.0,
+   "to": "NL"
+  },
+  {
+   "count": 1,
+   "from": "SG",
+   "kind": "aws",
+   "lag_h": 7.8,
+   "to": "FR"
+  },
+  {
+   "count": 3,
+   "from": "SG",
+   "kind": "aws",
+   "lag_h": 11.1,
+   "to": "NL"
+  },
+  {
+   "count": 2,
+   "from": "SG",
+   "kind": "aws",
+   "lag_h": 4.9,
+   "to": "US"
+  },
+  {
+   "count": 42,
    "from": "US",
    "kind": "aws",
-   "lag_h": 0.0,
+   "lag_h": 7.8,
    "to": "FR"
+  },
+  {
+   "count": 58,
+   "from": "US",
+   "kind": "aws",
+   "lag_h": 0.5,
+   "to": "ID"
+  },
+  {
+   "count": 11,
+   "from": "US",
+   "kind": "aws",
+   "lag_h": 11.1,
+   "to": "NL"
   },
   {
    "count": 6,
    "from": "US",
    "kind": "aws",
-   "lag_h": 37.8,
-   "to": "ID"
-  },
-  {
-   "count": 3,
-   "from": "US",
-   "kind": "aws",
-   "lag_h": 0.1,
-   "to": "NL"
+   "lag_h": 4.9,
+   "to": "US"
   }
  ],
  "totals": {
-  "countries": 10,
-  "handoffs": 124,
-  "uses": 83
+  "countries": 14,
+  "handoffs": 284,
+  "uses": 152
  },
  "window_hours": 24
 }
